@@ -5,6 +5,12 @@ import { getSessionPages, notionReady } from "@/lib/notion";
 
 export const revalidate = 300; // 5분마다 노션 변경 반영
 
+function kindOf(t: string): { label: string; cls: string } {
+  if (/무엇인가|이해|개념/.test(t.split(" — ")[0]) || /구조 이해/.test(t)) return { label: "개념", cls: "tag" };
+  if (/^부록/.test(t.trim())) return { label: "부록", cls: "tag tag-a" };
+  return { label: "실습", cls: "tag tag-p" };
+}
+
 function cleanTitle(t: string) {
   // "#2.PPT 템플릿 스킬 만들기 — 내 PPT 양식을 … — 스킬 실습 예시" → 앞부분만
   return t.split(" — ")[0].trim();
@@ -69,17 +75,20 @@ export default async function Home() {
               {page ? (
                 <div className="rows">
                   <Link href={`/p/${page.id}`} className="row">
-                    <span className="tag">안내</span>
+                    <span className="tag tag-a">안내</span>
                     <span className="row-t">회차 안내 · 준비물</span>
                     <Chevron />
                   </Link>
-                  {page.children.map((c) => (
-                    <Link key={c.id} href={`/p/${c.id}`} className="row">
-                      <span className="tag tag-p">실습</span>
-                      <span className="row-t">{cleanTitle(c.title)}</span>
-                      <Chevron />
-                    </Link>
-                  ))}
+                  {page.children.map((c) => {
+                    const k = kindOf(c.title);
+                    return (
+                      <Link key={c.id} href={`/p/${c.id}`} className="row">
+                        <span className={k.cls}>{k.label}</span>
+                        <span className="row-t">{cleanTitle(c.title)}</span>
+                        <Chevron />
+                      </Link>
+                    );
+                  })}
                 </div>
               ) : (
                 <span className="pending">자료 준비 중</span>

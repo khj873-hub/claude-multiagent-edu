@@ -98,6 +98,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .row-t { flex: 1; min-width: 0; font-weight: 600; }
 .tag { flex: none; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
 .tag-p { background: var(--green-soft); color: var(--green); }
+.tag-a { background: var(--line-2); color: #3f4a55; }
 .pending { align-self: flex-start; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 8px; background: var(--line-2); color: #3f4a55; }
 
 /* 노션 문서 화면 */
