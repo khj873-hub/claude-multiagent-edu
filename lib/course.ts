@@ -22,11 +22,13 @@ export type SessionMeta = {
   title: string;
   date: string;
   desc: string;
+  /** false면 노션에 자료가 있어도 사이트에는 "자료 준비 중"으로 표시하고 페이지도 열지 않음 */
+  ready?: boolean;
 };
 
 export const sessions: SessionMeta[] = [
   { num: 1, title: "멀티에이전트 기초", date: "12/02 (수) 오후", desc: "오케스트레이터 · 서브 에이전트 구조를 이해하고, 스킬과 MCP를 만든 뒤 멀티에이전트를 Claude 플러그인으로 묶습니다." },
-  { num: 2, title: "프론트엔드 웹 서비스", date: "12/08 (화) 오전", desc: "기획 → 디자인 → 화면 구현 팀으로 웹 서비스를 만들고, 검수 에이전트 점검 후 GitHub · Vercel MCP로 배포합니다." },
+  { num: 2, ready: false, title: "프론트엔드 웹 서비스", date: "12/08 (화) 오전", desc: "기획 → 디자인 → 화면 구현 팀으로 웹 서비스를 만들고, 검수 에이전트 점검 후 GitHub · Vercel MCP로 배포합니다." },
   { num: 3, title: "백엔드 연동", date: "12/09 (수) 오전", desc: "백엔드와 데이터베이스 개념을 익히고, 설계 · DB 담당 에이전트로 Supabase MCP를 연동해 웹 서비스에 연결한 뒤 테스트 · 검수 후 다시 배포합니다." },
   { num: 4, title: "블로그 멀티에이전트", date: "12/09 (수) 오후", desc: "키워드 발굴 → 작성 → SEO 검수 → 이미지 → 발행 풀 파이프라인을 실행하고, Claude in Chrome으로 내 블로그에 올립니다." },
   { num: 5, title: "전자책 멀티에이전트", date: "12/10 (목) 오전", desc: "전자책 멀티에이전트를 구성하고, 표지 · 내지를 HTML로 디자인해 PDF로 만든 뒤 EPUB으로 변환합니다." },

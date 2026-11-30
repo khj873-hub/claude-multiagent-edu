@@ -4,6 +4,7 @@ import type {
   PageObjectResponse,
 } from "@notionhq/client/build/src/api-endpoints";
 import { cache } from "react";
+import { sessions } from "./course";
 
 export type Block = BlockObjectResponse & { children?: Block[] };
 
@@ -97,6 +98,8 @@ export const getSessionPages = cache(async (rootId: string) => {
       const m = p.title.trim().match(/^(\d+)\s*[.)]/);
       if (!m) continue;
       const num = Number(m[1]);
+      // 공개 전 회차는 건너뜀 (lib/course.ts 의 ready: false)
+      if (sessions.find((s) => s.num === num)?.ready === false) continue;
       const children = await getChildPages(p.id);
       map.set(num, { ...p, children });
     }

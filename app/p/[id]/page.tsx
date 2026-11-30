@@ -43,6 +43,8 @@ export default async function NotionPage({ params }: Props) {
   found.forEach((v, k) => {
     if (v.id === sessionPageId) currentSession = k;
   });
+  // 공개 전 회차(또는 회차 밖)의 페이지는 열지 않음
+  if (currentSession === null) notFound();
   const items = flatten(found);
 
   return (
