@@ -17,7 +17,7 @@ export function normalizeId(id: string) {
 }
 
 /** 노션 API가 잠깐 막히면(429·5xx·네트워크) 잠시 기다렸다 다시 시도 */
-async function withRetry<T>(fn: () => Promise<T>, tries = 4): Promise<T> {
+async function withRetry<T>(fn: () => Promise<T>, tries = 5): Promise<T> {
   let last: unknown;
   for (let i = 0; i < tries; i++) {
     try {
@@ -27,7 +27,7 @@ async function withRetry<T>(fn: () => Promise<T>, tries = 4): Promise<T> {
       const status = e?.status as number | undefined;
       const retryable = !status || status === 429 || status >= 500;
       if (!retryable || i === tries - 1) break;
-      await new Promise((r) => setTimeout(r, 600 * (i + 1)));
+      await new Promise((r) => setTimeout(r, 1000 * 2 ** i)); // 1·2·4·8초
     }
   }
   throw last;
