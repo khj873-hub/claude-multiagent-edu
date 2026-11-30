@@ -16,17 +16,38 @@ export function normalizeId(id: string) {
   return id.replace(/-/g, "").toLowerCase();
 }
 
+/** 노션 API가 잠깐 막히면(429·5xx·네트워크) 잠시 기다렸다 다시 시도 */
+async function withRetry<T>(fn: () => Promise<T>, tries = 4): Promise<T> {
+  let last: unknown;
+  for (let i = 0; i < tries; i++) {
+    try {
+      return await fn();
+    } catch (e: any) {
+      last = e;
+      const status = e?.status as number | undefined;
+      const retryable = !status || status === 429 || status >= 500;
+      if (!retryable || i === tries - 1) break;
+      await new Promise((r) => setTimeout(r, 600 * (i + 1)));
+    }
+  }
+  throw last;
+}
+
+const isBuild = process.env.NEXT_PHASE === "phase-production-build";
+
 /** 한 블록의 바로 아래 자식들 (페이지 넘김 처리) */
 async function listChildren(blockId: string): Promise<BlockObjectResponse[]> {
   if (!notion) return [];
   const out: BlockObjectResponse[] = [];
   let cursor: string | undefined;
   do {
-    const res = await notion.blocks.children.list({
-      block_id: blockId,
-      start_cursor: cursor,
-      page_size: 100,
-    });
+    const res = await withRetry(() =>
+      notion.blocks.children.list({
+        block_id: blockId,
+        start_cursor: cursor,
+        page_size: 100,
+      })
+    );
     for (const b of res.results) if (isFullBlock(b)) out.push(b);
     cursor = res.has_more ? res.next_cursor ?? undefined : undefined;
   } while (cursor);
@@ -55,7 +76,7 @@ export type PageInfo = {
 export const getPage = cache(async (pageId: string): Promise<PageInfo | null> => {
   if (!notion) return null;
   try {
-    const p = await notion.pages.retrieve({ page_id: pageId });
+    const p = await withRetry(() => notion.pages.retrieve({ page_id: pageId }));
     if (!isFullPage(p)) return null;
     return toPageInfo(p);
   } catch {
@@ -105,6 +126,8 @@ export const getSessionPages = cache(async (rootId: string) => {
     }
   } catch (e) {
     console.error("[notion] 회차 페이지를 읽지 못했습니다", e);
+    // 실행 중에는 오류를 던져, 빈 목록 대신 직전에 만들어 둔 화면을 계속 보여 주게 함
+    if (!isBuild) throw e;
   }
   return map;
 });
