@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ROOT_PAGE_ID } from "@/lib/course";
-import { getBlocks, getTrail, normalizeId, notionReady } from "@/lib/notion";
+import { getBlocks, getTrail, getSessionPages, normalizeId, notionReady } from "@/lib/notion";
+import { CourseNav, PrevNext, flatten } from "@/components/CourseNav";
 import { NotionBlocks } from "@/components/NotionBlocks";
 
 export const revalidate = 300;
@@ -35,11 +36,19 @@ export default async function NotionPage({ params }: Props) {
 
   const page = trail[trail.length - 1];
   const crumbs = trail.slice(1, -1); // 상위(과정) 페이지 제외, 현재 페이지 제외
-  const blocks = await getBlocks(id);
+  const [blocks, found] = await Promise.all([getBlocks(id), getSessionPages(ROOT_PAGE_ID)]);
   const [mainTitle, ...rest] = page.title.split(" — ");
+  const sessionPageId = trail[1]?.id;
+  let currentSession: number | null = null;
+  found.forEach((v, k) => {
+    if (v.id === sessionPageId) currentSession = k;
+  });
+  const items = flatten(found);
 
   return (
-    <article className="wrap doc">
+    <div className="doc-layout">
+    <CourseNav found={found} current={id} currentSession={currentSession} />
+    <article className="doc">
       <nav aria-label="현재 위치" className="crumbs">
         <Link href="/">처음으로</Link>
         {crumbs.map((c) => (
@@ -60,6 +69,8 @@ export default async function NotionPage({ params }: Props) {
       <footer className="doc-foot">
         최종 수정 {new Date(page.lastEdited).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}
       </footer>
+      <PrevNext items={items} current={id} />
     </article>
+    </div>
   );
 }

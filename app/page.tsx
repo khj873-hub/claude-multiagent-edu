@@ -2,19 +2,9 @@ import Link from "next/link";
 import BannerCarousel from "@/components/BannerCarousel";
 import { banners, sessions, ROOT_PAGE_ID } from "@/lib/course";
 import { getSessionPages, notionReady } from "@/lib/notion";
+import { cleanTitle, kindOf } from "@/lib/labels";
 
 export const revalidate = 300; // 5분마다 노션 변경 반영
-
-function kindOf(t: string): { label: string; cls: string } {
-  if (/무엇인가|이해|개념/.test(t.split(" — ")[0]) || /구조 이해/.test(t)) return { label: "개념", cls: "tag" };
-  if (/^부록/.test(t.trim())) return { label: "부록", cls: "tag tag-a" };
-  return { label: "실습", cls: "tag tag-p" };
-}
-
-function cleanTitle(t: string) {
-  // "#2.PPT 템플릿 스킬 만들기 — 내 PPT 양식을 … — 스킬 실습 예시" → 앞부분만
-  return t.split(" — ")[0].trim();
-}
 
 export default async function Home() {
   const found = await getSessionPages(ROOT_PAGE_ID);
