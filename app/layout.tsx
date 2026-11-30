@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="footer">
           <div className="wrap footer-in">
             <span>{course.instructor}</span>
-            <span>세부 자료는 노션에서 계속 업데이트됩니다.</span>
+            <span>교육 자료는 계속 업데이트될 예정입니다.</span>
           </div>
         </footer>
       </body>
