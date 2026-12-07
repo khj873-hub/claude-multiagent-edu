@@ -99,13 +99,21 @@ function toPageInfo(p: PageObjectResponse): PageInfo {
   return { id: normalizeId(p.id), title, icon, parentId, lastEdited: p.last_edited_time };
 }
 
-/** 페이지 안에 있는 하위 페이지 목록 (본문 순서대로) */
+/** 페이지 안에 있는 하위 페이지 목록. "#1." "#2."처럼 번호로 시작하면 번호 순, 나머지는 본문 순서대로 */
 export const getChildPages = cache(
   async (pageId: string): Promise<{ id: string; title: string }[]> => {
     const blocks = await listChildren(pageId);
-    return blocks
+    const pages = blocks
       .filter((b): b is Extract<BlockObjectResponse, { type: "child_page" }> => b.type === "child_page")
       .map((b) => ({ id: normalizeId(b.id), title: b.child_page.title }));
+    const num = (t: string) => {
+      const m = t.trim().match(/^#\s*(\d+)\s*[.)]/);
+      return m ? Number(m[1]) : Number.POSITIVE_INFINITY;
+    };
+    return pages
+      .map((p, i) => ({ p, i, n: num(p.title) }))
+      .sort((a, b) => (a.n === b.n ? a.i - b.i : a.n - b.n))
+      .map((x) => x.p);
   }
 );
 
