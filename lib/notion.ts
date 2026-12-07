@@ -79,8 +79,12 @@ export const getPage = cache(async (pageId: string): Promise<PageInfo | null> =>
     const p = await withRetry(() => notion.pages.retrieve({ page_id: pageId }));
     if (!isFullPage(p)) return null;
     return toPageInfo(p);
-  } catch {
-    return null;
+  } catch (e: any) {
+    // 정말 없는 페이지(404)만 '없음'으로 처리. 노션이 잠깐 막힌 경우는 오류를 던져
+    // "페이지를 찾을 수 없습니다"가 5분간 저장되지 않고 직전 화면을 계속 보여 주게 함
+    if (e?.status === 404 || e?.code === "object_not_found") return null;
+    if (isBuild) return null;
+    throw e;
   }
 });
 
